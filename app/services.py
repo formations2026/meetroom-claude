@@ -25,3 +25,8 @@ def salle_libre(existantes: list[dict], debut: datetime, fin: datetime) -> bool:
         if chevauche(debut, fin, debut_r, fin_r):
             return False
     return True
+
+
+def deja_inscrit(inscrits: list[dict], user_id: int) -> bool:
+    """Vrai si la personne figure déjà parmi les inscrits du créneau."""
+    return any(inscrit["user_id"] == user_id for inscrit in inscrits)

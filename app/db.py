@@ -18,6 +18,14 @@ CREATE TABLE IF NOT EXISTS bookings (
     start_at TEXT NOT NULL,
     end_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS waitlist (
+    id INTEGER PRIMARY KEY,
+    room_id INTEGER NOT NULL REFERENCES rooms(id),
+    user_id INTEGER NOT NULL,
+    start_at TEXT NOT NULL,
+    end_at TEXT NOT NULL
+);
 """
 
 SALLES_DE_DEPART = [("Atlas", 4), ("Bora", 8), ("Cèdre", 20)]

@@ -31,3 +31,20 @@ class Reservation(NouvelleReservation):
     """Une réservation enregistrée."""
 
     id: int
+
+
+class DemandeAttente(BaseModel):
+    """Le créneau sur lequel on veut s'inscrire en liste d'attente."""
+
+    start_at: AwareDatetime
+    end_at: AwareDatetime
+
+
+class InscriptionAttente(BaseModel):
+    """Une inscription, telle que l'API la montre : sans identifiant de personne."""
+
+    id: int
+    room_id: int
+    start_at: AwareDatetime
+    end_at: AwareDatetime
+    position: int

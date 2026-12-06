@@ -47,3 +47,36 @@ def chercher_reservations(conn: sqlite3.Connection, texte: str) -> list[dict]:
         (f"%{texte}%",),
     ).fetchall()
     return [dict(ligne) for ligne in lignes]
+
+
+def inscriptions_en_attente(
+    conn: sqlite3.Connection, room_id: int, start_at: str, end_at: str
+) -> list[dict]:
+    """Renvoie les inscrits sur un créneau précis, dans l'ordre d'arrivée."""
+    lignes = conn.execute(
+        "SELECT id, room_id, user_id, start_at, end_at FROM waitlist"
+        " WHERE room_id = ? AND start_at = ? AND end_at = ? ORDER BY id",
+        (room_id, start_at, end_at),
+    ).fetchall()
+    return [dict(ligne) for ligne in lignes]
+
+
+def inscrire_en_attente(
+    conn: sqlite3.Connection, room_id: int, user_id: int, start_at: str, end_at: str
+) -> int:
+    """Ajoute une inscription en liste d'attente et renvoie son identifiant."""
+    curseur = conn.execute(
+        "INSERT INTO waitlist (room_id, user_id, start_at, end_at) VALUES (?, ?, ?, ?)",
+        (room_id, user_id, start_at, end_at),
+    )
+    conn.commit()
+    return curseur.lastrowid
+
+
+def liste_d_attente(conn: sqlite3.Connection, room_id: int) -> list[dict]:
+    """Renvoie la liste d'attente d'une salle, SANS l'identifiant des personnes."""
+    lignes = conn.execute(
+        "SELECT id, room_id, start_at, end_at FROM waitlist WHERE room_id = ? ORDER BY id",
+        (room_id,),
+    ).fetchall()
+    return [dict(ligne) for ligne in lignes]
