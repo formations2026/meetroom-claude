@@ -37,3 +37,13 @@ def creer_reservation(
     )
     conn.commit()
     return curseur.lastrowid
+
+
+def chercher_reservations(conn: sqlite3.Connection, texte: str) -> list[dict]:
+    """Renvoie les réservations dont le titre contient le texte (requête paramétrée)."""
+    lignes = conn.execute(
+        "SELECT id, room_id, title, start_at, end_at FROM bookings"
+        " WHERE title LIKE ? ORDER BY start_at",
+        (f"%{texte}%",),
+    ).fetchall()
+    return [dict(ligne) for ligne in lignes]

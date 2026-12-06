@@ -3,7 +3,7 @@
 import sqlite3
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Query
 
 from app import repository, services
 from app.db import obtenir_connexion
@@ -53,3 +53,9 @@ def reserver(demande: NouvelleReservation, conn: Connexion) -> dict:
     debut, fin = services.en_utc(demande.start_at), services.en_utc(demande.end_at)
     nouvel_id = repository.creer_reservation(conn, demande.room_id, demande.title, debut, fin)
     return {**demande.model_dump(), "id": nouvel_id}
+
+
+@app.get("/bookings/search", response_model=list[Reservation])
+def chercher(q: Annotated[str, Query(min_length=1, max_length=50)], conn: Connexion) -> list[dict]:
+    """Cherche les réservations par titre (de 1 à 50 caractères)."""
+    return repository.chercher_reservations(conn, q)
