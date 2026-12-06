@@ -5,9 +5,9 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException
 
-from app import repository
+from app import repository, services
 from app.db import obtenir_connexion
-from app.schemas import Salle
+from app.schemas import NouvelleReservation, Reservation, Salle
 
 app = FastAPI(title="MeetRoom")
 Connexion = Annotated[sqlite3.Connection, Depends(obtenir_connexion)]
@@ -32,3 +32,24 @@ def lire_salle(room_id: int, conn: Connexion) -> dict:
     if salle is None:
         raise HTTPException(status_code=404, detail="Salle introuvable")
     return salle
+
+
+@app.get("/rooms/{room_id}/bookings", response_model=list[Reservation])
+def lister_reservations(room_id: int, conn: Connexion) -> list[dict]:
+    """Liste les réservations d'une salle, ou 404 si la salle n'existe pas."""
+    if repository.trouver_salle(conn, room_id) is None:
+        raise HTTPException(status_code=404, detail="Salle introuvable")
+    return repository.reservations_de_salle(conn, room_id)
+
+
+@app.post("/bookings", response_model=Reservation, status_code=201)
+def reserver(demande: NouvelleReservation, conn: Connexion) -> dict:
+    """Réserve une salle : 404 si elle n'existe pas, 409 si le créneau est déjà pris."""
+    if repository.trouver_salle(conn, demande.room_id) is None:
+        raise HTTPException(status_code=404, detail="Salle introuvable")
+    existantes = repository.reservations_de_salle(conn, demande.room_id)
+    if not services.salle_libre(existantes, demande.start_at, demande.end_at):
+        raise HTTPException(status_code=409, detail="La salle est déjà réservée sur ce créneau")
+    debut, fin = services.en_utc(demande.start_at), services.en_utc(demande.end_at)
+    nouvel_id = repository.creer_reservation(conn, demande.room_id, demande.title, debut, fin)
+    return {**demande.model_dump(), "id": nouvel_id}
