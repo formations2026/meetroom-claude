@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(.venv/Scripts/python -m pytest *)",
+      "Bash(.venv/bin/python -m pytest *)",
+      "Bash(.venv/Scripts/ruff check *)",
+      "Bash(.venv/bin/ruff check *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
+    ],
+    "ask": [
+      "Edit(/requirements.txt)",
+      "Edit(/requirements-dev.txt)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Bash(git push *)",
+      "Bash(rm -rf *)",
+      "Bash(pip install *)"
+    ]
+  }
+}
