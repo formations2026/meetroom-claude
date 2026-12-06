@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "meetroom": {
+      "type": "stdio",
+      "command": ".venv/Scripts/python",
+      "args": ["outils/mcp_meetroom.py"]
+    }
+  }
+}
