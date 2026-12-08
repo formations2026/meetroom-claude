@@ -8,6 +8,11 @@ Texte normal
 
 Texte normal 
 
-<details>
+<details> 
   Bonjour, je suis un texte caché
 </details>
+
+### Titre 3
+#### Titre 4
+
+Texte normal 
