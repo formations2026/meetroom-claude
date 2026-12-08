@@ -16,3 +16,10 @@ Texte normal
 #### Titre 4
 
 Texte normal 
+
+### 3.1. Cloner le projet
+
+```bash
+git clone https://github.com/exemple/meetroom.git
+cd meetroom
+```
